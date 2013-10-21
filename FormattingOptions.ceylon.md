@@ -1,4 +1,4 @@
-The content of the generated file FormattingOptions.ceylon as of [d2936ac](https://github.com/lucaswerkmeister/ceylon-formatter/commit/d2936acc005037efe4e0aed8b4c8885bfaa4840c):
+The content of the generated file FormattingOptions.ceylon as of [19e1b02](https://github.com/lucaswerkmeister/ceylon.formatter/commit/19e1b02c6fdeeebd2944dafbebafd650fa63c157):
 
 ````ceylon
 /*
@@ -8,16 +8,22 @@ The content of the generated file FormattingOptions.ceylon as of [d2936ac](https
  * specifically the formattingOptions package therein.
  */
 
+import ceylon.file { File, Reader, parsePath }
+
 "A superclass of [[FormattingOptions]] where attributes are optional.
 
  The indented use is that users take a \"default\" `FormattingOptions` object and apply some
  `SparseFormattingOptions` on top of it using [[CombinedOptions]]; this way, they don't have
  to specify every option each time that they need to provide `FormattingOptions` somewhere."
 shared class SparseFormattingOptions(
-        indentMode = null) {
+        indentMode = null,
+        maxLineLength = null) {
 
-    "The indentation mode of the formatter."
+    "The indentation mode."
     shared default IndentMode? indentMode;
+
+    "The maximum line length, or `null` for unlimited line length."
+    shared default Integer?? maxLineLength;
 }
 
 "A bundle of options for the formatter that control how the code should be formatted.
@@ -31,10 +37,14 @@ shared class SparseFormattingOptions(
          // keep the rest
      }"
 shared class FormattingOptions(
-        indentMode = Spaces(4)) extends SparseFormattingOptions() {
+        indentMode = Spaces(4),
+        maxLineLength = null) extends SparseFormattingOptions() {
 
-    "The indentation mode of the formatter."
+    "The indentation mode."
     shared actual default IndentMode indentMode;
+
+    "The maximum line length, or `null` for unlimited line length."
+    shared actual default Integer? maxLineLength;
 }
 
 "A combination of several [[FormattingOptions]], of which some may be [[Sparse|SparseFormattingOptions]].
@@ -60,6 +70,15 @@ shared class CombinedOptions(FormattingOptions baseOptions, SparseFormattingOpti
         }
         return baseOptions.indentMode;
     }
+
+    shared actual Integer? maxLineLength {
+        for (options in decoration) {
+            if (exists option = options.maxLineLength) {
+                return option;
+            }
+        }
+        return baseOptions.maxLineLength;
+    }
 }
 
 "A subclass of [[FormattingOptions]] that makes its attributes [[variable]].
@@ -68,5 +87,98 @@ shared class CombinedOptions(FormattingOptions baseOptions, SparseFormattingOpti
 class VariableOptions(FormattingOptions baseOptions) extends FormattingOptions() {
 
     shared actual variable IndentMode indentMode = baseOptions.indentMode;
+    shared actual variable Integer? maxLineLength = baseOptions.maxLineLength;
+}
+
+"Reads a file with formatting options.
+ 
+ The file consists of lines of key=value pairs or comments, like this:
+ 
+     # Boss Man says the One True Style is evil
+     blockBraceOnNewLine=true
+     # 80 characters is not enough
+     maxLineWidth=120
+     intentMode=4 spaces
+ 
+ As you can see, comment lines begin with a `#` (`\\{0023}`), and the value
+ doesn't need to be quoted to contain spaces. Blank lines are also allowed.
+ 
+ The keys are attributes of [[FormattingOptions]].
+ The format of the value depends on the type of the key; to parse it, the
+ function `parse<KeyType>(String)` is used (e.g [[ceylon.language::parseInteger]]
+ for `Integer` values, [[ceylon.language::parseBoolean]] for `Boolean` values, etc.).
+ 
+ A special option in this regard is `include`: It is not an attribute of
+ `FormattingOptions`, but instead specifies another file to be loaded.
+ 
+ The file is processed in the following order:
+ 
+ 1. First, load [[baseOptions]].
+ 2. Then, scan the file for any `include` options, and process any included files.
+ 3. Lastly, parse all other lines.
+ 
+ Thus, options in the top-level file override options in included files.
+ 
+ For another function which does exactly the same thing in a different way,
+ see [[formattingFile_meta]]."
+shared FormattingOptions formattingFile(
+    "The file to read"
+    String filename,
+    "The options that will be used if the file and its included files
+     don't specify an option"
+    FormattingOptions baseOptions = FormattingOptions())
+        => variableFormattingFile(filename, baseOptions);
+
+"An internal version of [[formattingFile]] that specifies a return type of [[VariableOptions]],
+ which is needed for the internally performed recursion."
+VariableOptions variableFormattingFile(String filename, FormattingOptions baseOptions) {
+    
+    if (is File file = parsePath(filename).resource) {
+        // read the file
+        Reader reader = file.Reader();
+        variable String[] lines = [];
+        while (exists line = reader.readLine()) {
+            lines = [line, *lines];
+        }
+        lines = lines.reversed; // since we had to read the file in reverse order
+        
+        // read included files
+        variable VariableOptions options = VariableOptions(baseOptions);
+        for (String line in lines) {
+            if (line.startsWith("include=")) {
+                options = variableFormattingFile(line["include=".size...], options);
+            }
+        }
+        
+        // read other options
+        for (String line in lines) {
+            if (!line.startsWith("#") && !line.startsWith("include=")) {
+                Integer? indexOfEquals = line.indexes((Character c) => c == '=').first;
+                "Line does not contain an equality sign"
+                assert (exists indexOfEquals);
+                String optionName = line.segment(0, indexOfEquals);
+                String optionValue = line.segment(indexOfEquals + 1, line.size - indexOfEquals - 1);
+                
+                switch (optionName)
+                case ("indentMode") {
+                    if (exists option = parseIndentMode(optionValue)) {
+                        options.indentMode = option;
+                    } else {
+                        throw Exception("Can't parse value '``optionValue``' for option indentMode!");
+                    }
+                }
+                case ("maxLineLength") {
+                    options.maxLineLength = parseInteger(optionValue);
+                }
+                else {
+                    throw Exception("Unknown option '``optionName``'!");
+                }
+            }
+        }
+        
+        return options;
+    } else {
+        throw Exception("File '``filename`` not found!");
+    }
 }
 ````
