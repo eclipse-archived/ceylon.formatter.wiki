@@ -1,4 +1,4 @@
-The content of the generated file FormattingOptions.ceylon as of [19e1b02](https://github.com/lucaswerkmeister/ceylon.formatter/commit/19e1b02c6fdeeebd2944dafbebafd650fa63c157):
+The content of the generated file FormattingOptions.ceylon as of [5f67b65](https://github.com/lucaswerkmeister/ceylon.formatter/commit/5f67b657c5c6a35b9268cadfa8df1585cc861589):
 
 ````ceylon
 /*
@@ -17,13 +17,48 @@ import ceylon.file { File, Reader, parsePath }
  to specify every option each time that they need to provide `FormattingOptions` somewhere."
 shared class SparseFormattingOptions(
         indentMode = null,
-        maxLineLength = null) {
+        maxLineLength = null,
+        lineBreakStrategy = null,
+        braceOnOwnLine = null,
+        spaceBeforeParamListOpeningParen = null,
+        spaceAfterParamListOpeningParen = null,
+        spaceBeforeParamListClosingParen = null,
+        spaceAfterParamListClosingParen = null) {
 
     "The indentation mode."
     shared default IndentMode? indentMode;
 
     "The maximum line length, or `null` for unlimited line length."
-    shared default Integer?? maxLineLength;
+    shared default Integer|Null? maxLineLength;
+
+    "The strategy to determine where lines should be broken to accomodate [[maxLineLength]]."
+    shared default LineBreakStrategy? lineBreakStrategy;
+
+    "Decide whether to keep an opening brace ('{') on the same line (One True Style)
+     or put them on the next line (Allman Style)."
+    shared default Boolean? braceOnOwnLine;
+
+    "Decide whether to put a space before the opening parenthesis ('(') of a method definition’s
+     parameter list or not.
+     For example: `void foo(String bar)` vs `void foo (String bar)`"
+    shared default Boolean? spaceBeforeParamListOpeningParen;
+
+    "Decide whether to put a space after the opening parenthesis ('(') of a method definition’s
+     parameter list or not.
+     For example: `void foo(String bar)` vs `void foo( String bar)`"
+    shared default Boolean? spaceAfterParamListOpeningParen;
+
+    "Decide whether to put a space before the closing parenthesis (')') of a method definition’s
+     parameter list or not.
+     For example: `void foo(String bar)` vs `void foo (String bar )`"
+    shared default Boolean? spaceBeforeParamListClosingParen;
+
+    "Decide whether to put a space after the closing parenthesis (')') of a method definition’s
+     parameter list or not.
+     For example: `void foo(String bar)` vs `void foo(String bar) `
+     You can set this to an `Integer` instead of a `Boolean` for finer-grained control over
+     the space; `true` means the same as [[maxDesire]], and `false` means the same as [[minDesire]]."
+    shared default Boolean|Integer? spaceAfterParamListClosingParen;
 }
 
 "A bundle of options for the formatter that control how the code should be formatted.
@@ -38,13 +73,29 @@ shared class SparseFormattingOptions(
      }"
 shared class FormattingOptions(
         indentMode = Spaces(4),
-        maxLineLength = null) extends SparseFormattingOptions() {
+        maxLineLength = null,
+        lineBreakStrategy = DumbLineBreaks(),
+        braceOnOwnLine = false,
+        spaceBeforeParamListOpeningParen = false,
+        spaceAfterParamListOpeningParen = false,
+        spaceBeforeParamListClosingParen = false,
+        spaceAfterParamListClosingParen = -10) extends SparseFormattingOptions() {
 
-    "The indentation mode."
     shared actual default IndentMode indentMode;
 
-    "The maximum line length, or `null` for unlimited line length."
-    shared actual default Integer? maxLineLength;
+    shared actual default Integer|Null maxLineLength;
+
+    shared actual default LineBreakStrategy lineBreakStrategy;
+
+    shared actual default Boolean braceOnOwnLine;
+
+    shared actual default Boolean spaceBeforeParamListOpeningParen;
+
+    shared actual default Boolean spaceAfterParamListOpeningParen;
+
+    shared actual default Boolean spaceBeforeParamListClosingParen;
+
+    shared actual default Boolean|Integer spaceAfterParamListClosingParen;
 }
 
 "A combination of several [[FormattingOptions]], of which some may be [[Sparse|SparseFormattingOptions]].
@@ -71,13 +122,67 @@ shared class CombinedOptions(FormattingOptions baseOptions, SparseFormattingOpti
         return baseOptions.indentMode;
     }
 
-    shared actual Integer? maxLineLength {
+    shared actual Integer|Null maxLineLength {
         for (options in decoration) {
             if (exists option = options.maxLineLength) {
                 return option;
             }
         }
         return baseOptions.maxLineLength;
+    }
+
+    shared actual LineBreakStrategy lineBreakStrategy {
+        for (options in decoration) {
+            if (exists option = options.lineBreakStrategy) {
+                return option;
+            }
+        }
+        return baseOptions.lineBreakStrategy;
+    }
+
+    shared actual Boolean braceOnOwnLine {
+        for (options in decoration) {
+            if (exists option = options.braceOnOwnLine) {
+                return option;
+            }
+        }
+        return baseOptions.braceOnOwnLine;
+    }
+
+    shared actual Boolean spaceBeforeParamListOpeningParen {
+        for (options in decoration) {
+            if (exists option = options.spaceBeforeParamListOpeningParen) {
+                return option;
+            }
+        }
+        return baseOptions.spaceBeforeParamListOpeningParen;
+    }
+
+    shared actual Boolean spaceAfterParamListOpeningParen {
+        for (options in decoration) {
+            if (exists option = options.spaceAfterParamListOpeningParen) {
+                return option;
+            }
+        }
+        return baseOptions.spaceAfterParamListOpeningParen;
+    }
+
+    shared actual Boolean spaceBeforeParamListClosingParen {
+        for (options in decoration) {
+            if (exists option = options.spaceBeforeParamListClosingParen) {
+                return option;
+            }
+        }
+        return baseOptions.spaceBeforeParamListClosingParen;
+    }
+
+    shared actual Boolean|Integer spaceAfterParamListClosingParen {
+        for (options in decoration) {
+            if (exists option = options.spaceAfterParamListClosingParen) {
+                return option;
+            }
+        }
+        return baseOptions.spaceAfterParamListClosingParen;
     }
 }
 
@@ -87,19 +192,25 @@ shared class CombinedOptions(FormattingOptions baseOptions, SparseFormattingOpti
 class VariableOptions(FormattingOptions baseOptions) extends FormattingOptions() {
 
     shared actual variable IndentMode indentMode = baseOptions.indentMode;
-    shared actual variable Integer? maxLineLength = baseOptions.maxLineLength;
+    shared actual variable Integer|Null maxLineLength = baseOptions.maxLineLength;
+    shared actual variable LineBreakStrategy lineBreakStrategy = baseOptions.lineBreakStrategy;
+    shared actual variable Boolean braceOnOwnLine = baseOptions.braceOnOwnLine;
+    shared actual variable Boolean spaceBeforeParamListOpeningParen = baseOptions.spaceBeforeParamListOpeningParen;
+    shared actual variable Boolean spaceAfterParamListOpeningParen = baseOptions.spaceAfterParamListOpeningParen;
+    shared actual variable Boolean spaceBeforeParamListClosingParen = baseOptions.spaceBeforeParamListClosingParen;
+    shared actual variable Boolean|Integer spaceAfterParamListClosingParen = baseOptions.spaceAfterParamListClosingParen;
 }
 
 "Reads a file with formatting options.
  
  The file consists of lines of key=value pairs or comments, like this:
- 
-     # Boss Man says the One True Style is evil
-     blockBraceOnNewLine=true
-     # 80 characters is not enough
-     maxLineWidth=120
-     intentMode=4 spaces
- 
+ ~~~~plain
+ # Boss Man says the One True Style is evil
+ blockBraceOnNewLine=true
+ # 80 characters is not enough
+ maxLineWidth=120
+ indentMode=4 spaces
+ ~~~~
  As you can see, comment lines begin with a `#` (`\\{0023}`), and the value
  doesn't need to be quoted to contain spaces. Blank lines are also allowed.
  
@@ -168,7 +279,57 @@ VariableOptions variableFormattingFile(String filename, FormattingOptions baseOp
                     }
                 }
                 case ("maxLineLength") {
-                    options.maxLineLength = parseInteger(optionValue);
+                    if (optionValue == "null") {
+                        options.maxLineLength = null;
+                    } else if (exists option = parseInteger(optionValue)) {
+                        options.maxLineLength = option;
+                    } else {
+                        throw Exception("Can't parse value '``optionValue``' for option maxLineLength!");
+                    }
+                }
+                case ("lineBreakStrategy") {
+                    if (exists option = parseLineBreakStrategy(optionValue)) {
+                        options.lineBreakStrategy = option;
+                    } else {
+                        throw Exception("Can't parse value '``optionValue``' for option lineBreakStrategy!");
+                    }
+                }
+                case ("braceOnOwnLine") {
+                    if (exists option = parseBoolean(optionValue)) {
+                        options.braceOnOwnLine = option;
+                    } else {
+                        throw Exception("Can't parse value '``optionValue``' for option braceOnOwnLine!");
+                    }
+                }
+                case ("spaceBeforeParamListOpeningParen") {
+                    if (exists option = parseBoolean(optionValue)) {
+                        options.spaceBeforeParamListOpeningParen = option;
+                    } else {
+                        throw Exception("Can't parse value '``optionValue``' for option spaceBeforeParamListOpeningParen!");
+                    }
+                }
+                case ("spaceAfterParamListOpeningParen") {
+                    if (exists option = parseBoolean(optionValue)) {
+                        options.spaceAfterParamListOpeningParen = option;
+                    } else {
+                        throw Exception("Can't parse value '``optionValue``' for option spaceAfterParamListOpeningParen!");
+                    }
+                }
+                case ("spaceBeforeParamListClosingParen") {
+                    if (exists option = parseBoolean(optionValue)) {
+                        options.spaceBeforeParamListClosingParen = option;
+                    } else {
+                        throw Exception("Can't parse value '``optionValue``' for option spaceBeforeParamListClosingParen!");
+                    }
+                }
+                case ("spaceAfterParamListClosingParen") {
+                    if (exists option = parseBoolean(optionValue)) {
+                        options.spaceAfterParamListClosingParen = option;
+                    } else if (exists option = parseInteger(optionValue)) {
+                        options.spaceAfterParamListClosingParen = option;
+                    } else {
+                        throw Exception("Can't parse value '``optionValue``' for option spaceAfterParamListClosingParen!");
+                    }
                 }
                 else {
                     throw Exception("Unknown option '``optionName``'!");
