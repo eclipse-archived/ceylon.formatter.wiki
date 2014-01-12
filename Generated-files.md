@@ -1,6 +1,8 @@
-The content of the generated file FormattingOptions.ceylon as of [5f67b65](https://github.com/lucaswerkmeister/ceylon.formatter/commit/5f67b657c5c6a35b9268cadfa8df1585cc861589):
+These are the generated files as of [13f4198](https://github.com/lucaswerkmeister/ceylon.formatter/commit/13f419898ebfe112ab066da2930724e935690df0):
 
-````ceylon
+###FormattingOptions_generated.ceylon
+
+```ceylon
 /*
  * DO NOT MODIFY THIS FILE
  *
@@ -8,10 +10,8 @@ The content of the generated file FormattingOptions.ceylon as of [5f67b65](https
  * specifically the formattingOptions package therein.
  */
 
-import ceylon.file { File, Reader, parsePath }
-
 "A superclass of [[FormattingOptions]] where attributes are optional.
-
+ 
  The indented use is that users take a \"default\" `FormattingOptions` object and apply some
  `SparseFormattingOptions` on top of it using [[CombinedOptions]]; this way, they don't have
  to specify every option each time that they need to provide `FormattingOptions` somewhere."
@@ -28,8 +28,8 @@ shared class SparseFormattingOptions(
     "The indentation mode."
     shared default IndentMode? indentMode;
 
-    "The maximum line length, or `null` for unlimited line length."
-    shared default Integer|Null? maxLineLength;
+    "The maximum line length, or [[unlimited]]."
+    shared default Integer|Unlimited? maxLineLength;
 
     "The strategy to determine where lines should be broken to accomodate [[maxLineLength]]."
     shared default LineBreakStrategy? lineBreakStrategy;
@@ -57,7 +57,8 @@ shared class SparseFormattingOptions(
      parameter list or not.
      For example: `void foo(String bar)` vs `void foo(String bar) `
      You can set this to an `Integer` instead of a `Boolean` for finer-grained control over
-     the space; `true` means the same as [[maxDesire]], and `false` means the same as [[minDesire]]."
+     the space; `true` means the same as [[ceylon.formatter::maxDesire]], and `false` means
+     the same as [[ceylon.formatter::minDesire]]."
     shared default Boolean|Integer? spaceAfterParamListClosingParen;
 }
 
@@ -73,8 +74,8 @@ shared class SparseFormattingOptions(
      }"
 shared class FormattingOptions(
         indentMode = Spaces(4),
-        maxLineLength = null,
-        lineBreakStrategy = DumbLineBreaks(),
+        maxLineLength = unlimited,
+        lineBreakStrategy = DefaultLineBreaks(),
         braceOnOwnLine = false,
         spaceBeforeParamListOpeningParen = false,
         spaceAfterParamListOpeningParen = false,
@@ -83,7 +84,7 @@ shared class FormattingOptions(
 
     shared actual default IndentMode indentMode;
 
-    shared actual default Integer|Null maxLineLength;
+    shared actual default Integer|Unlimited maxLineLength;
 
     shared actual default LineBreakStrategy lineBreakStrategy;
 
@@ -103,7 +104,7 @@ shared class FormattingOptions(
  Each attribute is first searched in each of the [[decoration]] options, in the order of their appearance,
  and, if it isn't present in any of them, the attribute of [[baseOptions]] is used.
  
- In the typical use case, `foundation` will be some default options (e.g. `FormattingOptions()`), and 
+ In the typical use case, `baseOptions` will be some default options (e.g. `FormattingOptions()`), and 
  `decoration` will be one `SparseFormattingOptions` object created on the fly:
  
      FormattingVisitor(tokens, writer, CombinedOptions(defaultOptions,
@@ -122,7 +123,7 @@ shared class CombinedOptions(FormattingOptions baseOptions, SparseFormattingOpti
         return baseOptions.indentMode;
     }
 
-    shared actual Integer|Null maxLineLength {
+    shared actual Integer|Unlimited maxLineLength {
         for (options in decoration) {
             if (exists option = options.maxLineLength) {
                 return option;
@@ -192,7 +193,7 @@ shared class CombinedOptions(FormattingOptions baseOptions, SparseFormattingOpti
 class VariableOptions(FormattingOptions baseOptions) extends FormattingOptions() {
 
     shared actual variable IndentMode indentMode = baseOptions.indentMode;
-    shared actual variable Integer|Null maxLineLength = baseOptions.maxLineLength;
+    shared actual variable Integer|Unlimited maxLineLength = baseOptions.maxLineLength;
     shared actual variable LineBreakStrategy lineBreakStrategy = baseOptions.lineBreakStrategy;
     shared actual variable Boolean braceOnOwnLine = baseOptions.braceOnOwnLine;
     shared actual variable Boolean spaceBeforeParamListOpeningParen = baseOptions.spaceBeforeParamListOpeningParen;
@@ -201,145 +202,100 @@ class VariableOptions(FormattingOptions baseOptions) extends FormattingOptions()
     shared actual variable Boolean|Integer spaceAfterParamListClosingParen = baseOptions.spaceAfterParamListClosingParen;
 }
 
-"Reads a file with formatting options.
- 
- The file consists of lines of key=value pairs or comments, like this:
- ~~~~plain
- # Boss Man says the One True Style is evil
- blockBraceOnNewLine=true
- # 80 characters is not enough
- maxLineWidth=120
- indentMode=4 spaces
- ~~~~
- As you can see, comment lines begin with a `#` (`\\{0023}`), and the value
- doesn't need to be quoted to contain spaces. Blank lines are also allowed.
- 
- The keys are attributes of [[FormattingOptions]].
- The format of the value depends on the type of the key; to parse it, the
- function `parse<KeyType>(String)` is used (e.g [[ceylon.language::parseInteger]]
- for `Integer` values, [[ceylon.language::parseBoolean]] for `Boolean` values, etc.).
- 
- A special option in this regard is `include`: It is not an attribute of
- `FormattingOptions`, but instead specifies another file to be loaded.
- 
- The file is processed in the following order:
- 
- 1. First, load [[baseOptions]].
- 2. Then, scan the file for any `include` options, and process any included files.
- 3. Lastly, parse all other lines.
- 
- Thus, options in the top-level file override options in included files.
- 
- For another function which does exactly the same thing in a different way,
- see [[formattingFile_meta]]."
-shared FormattingOptions formattingFile(
-    "The file to read"
-    String filename,
-    "The options that will be used if the file and its included files
-     don't specify an option"
-    FormattingOptions baseOptions = FormattingOptions())
-        => variableFormattingFile(filename, baseOptions);
-
-"An internal version of [[formattingFile]] that specifies a return type of [[VariableOptions]],
- which is needed for the internally performed recursion."
-VariableOptions variableFormattingFile(String filename, FormattingOptions baseOptions) {
-    
-    if (is File file = parsePath(filename).resource) {
-        // read the file
-        Reader reader = file.Reader();
-        variable String[] lines = [];
-        while (exists line = reader.readLine()) {
-            lines = [line, *lines];
+VariableOptions parseFormattingOptions({<String->{String+}>*} entries, FormattingOptions baseOptions) {
+    // read included files
+    variable VariableOptions options = VariableOptions(baseOptions);
+    if(exists includes = LazyMap(entries)["include"]) {
+        for(include in includes) {
+            options = variableFormattingFile(include, options);
         }
-        lines = lines.reversed; // since we had to read the file in reverse order
-        
-        // read included files
-        variable VariableOptions options = VariableOptions(baseOptions);
-        for (String line in lines) {
-            if (line.startsWith("include=")) {
-                options = variableFormattingFile(line["include=".size...], options);
-            }
-        }
-        
-        // read other options
-        for (String line in lines) {
-            if (!line.startsWith("#") && !line.startsWith("include=")) {
-                Integer? indexOfEquals = line.indexes((Character c) => c == '=').first;
-                "Line does not contain an equality sign"
-                assert (exists indexOfEquals);
-                String optionName = line.segment(0, indexOfEquals);
-                String optionValue = line.segment(indexOfEquals + 1, line.size - indexOfEquals - 1);
-                
-                switch (optionName)
-                case ("indentMode") {
-                    if (exists option = parseIndentMode(optionValue)) {
-                        options.indentMode = option;
-                    } else {
-                        throw Exception("Can't parse value '``optionValue``' for option indentMode!");
-                    }
-                }
-                case ("maxLineLength") {
-                    if (optionValue == "null") {
-                        options.maxLineLength = null;
-                    } else if (exists option = parseInteger(optionValue)) {
-                        options.maxLineLength = option;
-                    } else {
-                        throw Exception("Can't parse value '``optionValue``' for option maxLineLength!");
-                    }
-                }
-                case ("lineBreakStrategy") {
-                    if (exists option = parseLineBreakStrategy(optionValue)) {
-                        options.lineBreakStrategy = option;
-                    } else {
-                        throw Exception("Can't parse value '``optionValue``' for option lineBreakStrategy!");
-                    }
-                }
-                case ("braceOnOwnLine") {
-                    if (exists option = parseBoolean(optionValue)) {
-                        options.braceOnOwnLine = option;
-                    } else {
-                        throw Exception("Can't parse value '``optionValue``' for option braceOnOwnLine!");
-                    }
-                }
-                case ("spaceBeforeParamListOpeningParen") {
-                    if (exists option = parseBoolean(optionValue)) {
-                        options.spaceBeforeParamListOpeningParen = option;
-                    } else {
-                        throw Exception("Can't parse value '``optionValue``' for option spaceBeforeParamListOpeningParen!");
-                    }
-                }
-                case ("spaceAfterParamListOpeningParen") {
-                    if (exists option = parseBoolean(optionValue)) {
-                        options.spaceAfterParamListOpeningParen = option;
-                    } else {
-                        throw Exception("Can't parse value '``optionValue``' for option spaceAfterParamListOpeningParen!");
-                    }
-                }
-                case ("spaceBeforeParamListClosingParen") {
-                    if (exists option = parseBoolean(optionValue)) {
-                        options.spaceBeforeParamListClosingParen = option;
-                    } else {
-                        throw Exception("Can't parse value '``optionValue``' for option spaceBeforeParamListClosingParen!");
-                    }
-                }
-                case ("spaceAfterParamListClosingParen") {
-                    if (exists option = parseBoolean(optionValue)) {
-                        options.spaceAfterParamListClosingParen = option;
-                    } else if (exists option = parseInteger(optionValue)) {
-                        options.spaceAfterParamListClosingParen = option;
-                    } else {
-                        throw Exception("Can't parse value '``optionValue``' for option spaceAfterParamListClosingParen!");
-                    }
-                }
-                else {
-                    throw Exception("Unknown option '``optionName``'!");
-                }
-            }
-        }
-        
-        return options;
-    } else {
-        throw Exception("File '``filename`` not found!");
     }
+    
+    // read other options
+    for (String->{String+} entry in entries.filter((String->{String+} entry) => entry.key != "include")) {
+        String optionName = entry.key;
+        String optionValue = entry.item.last;
+            
+        switch (optionName)
+        case ("indentMode") {
+            if (exists option = parseIndentMode(optionValue)) {
+                options.indentMode = option;
+            } else {
+                throw Exception("Can't parse value '``optionValue``' for option 'indentMode'!");
+            }
+        }
+        case ("maxLineLength") {
+            if (exists option = parseInteger(optionValue)) {
+                options.maxLineLength = option;
+            } else if ("unlimited" == optionValue) {
+                options.maxLineLength = unlimited;
+            } else {
+                throw Exception("Can't parse value '``optionValue``' for option 'maxLineLength'!");
+            }
+        }
+        case ("lineBreakStrategy") {
+            if (exists option = parseLineBreakStrategy(optionValue)) {
+                options.lineBreakStrategy = option;
+            } else {
+                throw Exception("Can't parse value '``optionValue``' for option 'lineBreakStrategy'!");
+            }
+        }
+        case ("braceOnOwnLine") {
+            if (exists option = parseBoolean(optionValue)) {
+                options.braceOnOwnLine = option;
+            } else {
+                throw Exception("Can't parse value '``optionValue``' for option 'braceOnOwnLine'!");
+            }
+        }
+        case ("spaceBeforeParamListOpeningParen") {
+            if (exists option = parseBoolean(optionValue)) {
+                options.spaceBeforeParamListOpeningParen = option;
+            } else {
+                throw Exception("Can't parse value '``optionValue``' for option 'spaceBeforeParamListOpeningParen'!");
+            }
+        }
+        case ("spaceAfterParamListOpeningParen") {
+            if (exists option = parseBoolean(optionValue)) {
+                options.spaceAfterParamListOpeningParen = option;
+            } else {
+                throw Exception("Can't parse value '``optionValue``' for option 'spaceAfterParamListOpeningParen'!");
+            }
+        }
+        case ("spaceBeforeParamListClosingParen") {
+            if (exists option = parseBoolean(optionValue)) {
+                options.spaceBeforeParamListClosingParen = option;
+            } else {
+                throw Exception("Can't parse value '``optionValue``' for option 'spaceBeforeParamListClosingParen'!");
+            }
+        }
+        case ("spaceAfterParamListClosingParen") {
+            if (exists option = parseBoolean(optionValue)) {
+                options.spaceAfterParamListClosingParen = option;
+            } else if (exists option = parseInteger(optionValue)) {
+                options.spaceAfterParamListClosingParen = option;
+            } else {
+                throw Exception("Can't parse value '``optionValue``' for option 'spaceAfterParamListClosingParen'!");
+            }
+        }
+        else {
+            throw Exception("Unknown option '``optionName``'!");
+        }
+    }
+    
+    return options;
 }
-````
+```
+
+###Unlimited.ceylon
+```ceylon
+/*
+ * DO NOT MODIFY THIS FILE
+ *
+ * It is generated by the source_gen.ceylon.formatter module (folder source-gen),
+ * specifically the formattingOptions package therein.
+ */
+
+shared abstract class Unlimited() of unlimited {}
+
+shared object unlimited extends Unlimited() {}
+```
