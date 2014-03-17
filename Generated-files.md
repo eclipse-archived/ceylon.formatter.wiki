@@ -1,4 +1,4 @@
-These are the generated files as of [13f4198](https://github.com/lucaswerkmeister/ceylon.formatter/commit/13f419898ebfe112ab066da2930724e935690df0):
+These are the generated files as of [534bfb4](https://github.com/lucaswerkmeister/ceylon.formatter/commit/534bfb4db6c0984b0190f5a50ee77f57e2ea4497):
 
 ###FormattingOptions_generated.ceylon
 
@@ -23,43 +23,249 @@ shared class SparseFormattingOptions(
         spaceBeforeParamListOpeningParen = null,
         spaceAfterParamListOpeningParen = null,
         spaceBeforeParamListClosingParen = null,
-        spaceAfterParamListClosingParen = null) {
+        spaceAfterParamListClosingParen = null,
+        inlineAnnotations = null,
+        spaceBeforeMethodOrClassPositionalArgumentList = null,
+        spaceBeforeAnnotationPositionalArgumentList = null,
+        importStyle = null,
+        spaceAroundImportAliasEqualsSign = null,
+        beforeLineCommentLineBreaks = null,
+        afterLineCommentLineBreaks = null,
+        beforeSingleCommentLineBreaks = null,
+        afterSingleCommentLineBreaks = null,
+        beforeMultiCommentLineBreaks = null,
+        afterMultiCommentLineBreaks = null,
+        typeParameterListLineBreaks = null,
+        spaceAfterSequenceEnumerationOpeningBrace = null,
+        spaceBeforeSequenceEnumerationClosingBrace = null,
+        spaceBeforeForOpeningParenthesis = null,
+        spaceAfterValueIteratorOpeningParenthesis = null,
+        spaceBeforeValueIteratorClosingParenthesis = null,
+        spaceBeforeIfOpeningParenthesis = null,
+        failFast = null,
+        spaceBeforeResourceList = null,
+        spaceBeforeCatchVariable = null,
+        spaceBeforeWhileOpeningParenthesis = null,
+        spaceAfterTypeArgOrParamListComma = null,
+        extendsSatisfiesPreIndent = null,
+        time = null) {
 
-    "The indentation mode."
+    """The indentation mode."""
     shared default IndentMode? indentMode;
 
-    "The maximum line length, or [[unlimited]]."
+    """The maximum line length, or [[unlimited]]."""
     shared default Integer|Unlimited? maxLineLength;
 
-    "The strategy to determine where lines should be broken to accomodate [[maxLineLength]]."
+    """The strategy to determine where lines should be broken to accomodate [[maxLineLength]]."""
     shared default LineBreakStrategy? lineBreakStrategy;
 
-    "Decide whether to keep an opening brace ('{') on the same line (One True Style)
-     or put them on the next line (Allman Style)."
+    """Decide whether to keep an opening brace ('{') on the same line (One True Style)
+       or put them on the next line (Allman Style)."""
     shared default Boolean? braceOnOwnLine;
 
-    "Decide whether to put a space before the opening parenthesis ('(') of a method definition’s
-     parameter list or not.
-     For example: `void foo(String bar)` vs `void foo (String bar)`"
+    """Decide whether to put a space before the opening parenthesis ('(') of a method definition’s
+       parameter list or not.
+       
+       For example: `void foo(String bar)` vs `void foo (String bar)`"""
     shared default Boolean? spaceBeforeParamListOpeningParen;
 
-    "Decide whether to put a space after the opening parenthesis ('(') of a method definition’s
-     parameter list or not.
-     For example: `void foo(String bar)` vs `void foo( String bar)`"
+    """Decide whether to put a space after the opening parenthesis ('(') of a method definition’s
+       parameter list or not.
+       
+       For example: `void foo(String bar)` vs `void foo( String bar)`"""
     shared default Boolean? spaceAfterParamListOpeningParen;
 
-    "Decide whether to put a space before the closing parenthesis (')') of a method definition’s
-     parameter list or not.
-     For example: `void foo(String bar)` vs `void foo (String bar )`"
+    """Decide whether to put a space before the closing parenthesis (')') of a method definition’s
+       parameter list or not.
+       
+       For example: `void foo(String bar)` vs `void foo (String bar )`"""
     shared default Boolean? spaceBeforeParamListClosingParen;
 
-    "Decide whether to put a space after the closing parenthesis (')') of a method definition’s
-     parameter list or not.
-     For example: `void foo(String bar)` vs `void foo(String bar) `
-     You can set this to an `Integer` instead of a `Boolean` for finer-grained control over
-     the space; `true` means the same as [[ceylon.formatter::maxDesire]], and `false` means
-     the same as [[ceylon.formatter::minDesire]]."
+    """Decide whether to put a space after the closing parenthesis (')') of a method definition’s
+       parameter list or not.
+       
+       For example: `void foo(String bar)` vs `void foo(String bar) `
+       
+       You can set this to an `Integer` instead of a `Boolean` for finer-grained control over
+       the space; `true` means the same as [[ceylon.formatter::maxDesire]], and `false` means
+       the same as [[ceylon.formatter::minDesire]]."""
     shared default Boolean|Integer? spaceAfterParamListClosingParen;
+
+    """Decide which annotations should be on the same line as their declaration.
+       
+       [[all]] means that all annotations should be on the same line, in other words,
+       that line breaking will only occur according to [[lineBreakStrategy]].
+       
+       If you give an [[Iterable]] instead, a line break will be appended after any annotation
+       that it doesn’t contain. For example, the default value will produce:
+       
+           by ("John Doe")
+           throws (`class Anything`)
+           shared formal void foo();
+       
+       where `by` and `throws` are each on a separate line because they are not elements
+       of the default value, but `shared` and `formal` are elements of the default value
+       and therefore on the same line as the declaration.
+       
+       If the value of this option is [[empty]], line breaks will be inserted after every
+       annotation (no "inline" annotations).
+       
+       It should be noted that the annotations can look weird if you put "inline" annotations
+       before or between "own-line" annotations:
+       
+           shared by ("John Doe")
+           formal throws (`class Anything`)
+           void foo();
+       
+       Don’t do that. (You can already see in this small example how the combination
+       "shared by" can be potentially confusing.)"""
+    shared default All|{String*}? inlineAnnotations;
+
+    """Decide if there should be a space in front of a positional argument list for a method or class.
+       
+       A positional argument list is the complement of a named argument list,
+       i. e. what you’d probably know as simply an argument list:
+       
+           process.arguments.filter("--help --usage --version".split().contains);
+           //                      '----------positional argument list---------'"""
+    shared default Boolean? spaceBeforeMethodOrClassPositionalArgumentList;
+
+    """Decide if there should be a space in front of a positional argument list for an annotation.
+       
+       A positional argument list is the complement of a named argument list,
+       i. e. what you’d probably know as simply an argument list:
+       
+           process.arguments.filter("--help --usage --version".split().contains);
+           //                      '----------positional argument list---------'"""
+    shared default Boolean? spaceBeforeAnnotationPositionalArgumentList;
+
+    """The formatting style for import statements.
+       
+       * [[singleLine]]
+       ~~~
+       import java.lang { Thread, JString=String, Runtime { runtime } }
+       ~~~
+       
+       * [[multiLine]]
+       ~~~
+       import java.lang {
+           Thread,
+           JString=String,
+           Runtime {
+               runtime
+           }
+       }
+       ~~~"""
+    shared default ImportStyle? importStyle;
+
+    """Decide if there should be spaces around the equals sign ('=') of an import alias, that is
+       ~~~
+       import java.lang { JString=String }
+       // vs
+       import java.lang { JString = String }
+       ~~~"""
+    shared default Boolean? spaceAroundImportAliasEqualsSign;
+
+    """The range of line breaks allowed before a line comment (`// comment`)."""
+    shared default Range<Integer>? beforeLineCommentLineBreaks;
+
+    """The range of line breaks allowed after a line comment (`// comment`).
+       
+       Note that the minimum value of the range must be `> 0`;
+       allowing having no line breaks after a line comment would obviously produce syntactically invalid code."""
+    shared default Range<Integer>? afterLineCommentLineBreaks;
+
+    """The range of line breaks allowed before a single-line multi comment (`/* comment */`)."""
+    shared default Range<Integer>? beforeSingleCommentLineBreaks;
+
+    """The range of line breaks allowed after a single-line multi comment (`/* comment */`)."""
+    shared default Range<Integer>? afterSingleCommentLineBreaks;
+
+    """The range of line breaks allowed before a multi-line comment (`/* comment... \n ... \n comment */`)."""
+    shared default Range<Integer>? beforeMultiCommentLineBreaks;
+
+    """The range of line breaks allowed after a multi-line comment (`/* comment... \n ... \n comment */`)."""
+    shared default Range<Integer>? afterMultiCommentLineBreaks;
+
+    """The range of line breaks allowed in a type parameter list."""
+    shared default Range<Integer>? typeParameterListLineBreaks;
+
+    """Decide whether there should be a space after the opening brace of a sequence enumeration.
+       
+       For example: `{ 1, 2, 3 }` vs `{1, 2, 3}`"""
+    shared default Boolean? spaceAfterSequenceEnumerationOpeningBrace;
+
+    """Decide whether there should be a space before the closing brace of a sequence enumeration.
+       
+       For example: `{ 1, 2, 3 }` vs `{1, 2, 3}`"""
+    shared default Boolean? spaceBeforeSequenceEnumerationClosingBrace;
+
+    """Decide whether there should be a space before the opening parenthesis of a for clause.
+       
+       For example: `for (c in "text") { ... }` vs `for(c in "text") { ... }`"""
+    shared default Boolean? spaceBeforeForOpeningParenthesis;
+
+    """Decide whether there should be a space after the opening parenthesis of a value iterator.
+       
+       For example: `for ( c in "text" ) { ... }` vs `for (c in "text") { ... }`"""
+    shared default Boolean? spaceAfterValueIteratorOpeningParenthesis;
+
+    """Decide whether there should be a space before the closing parenthesis of a value iterator.
+       
+       For example: `for ( c in "text" ) { ... }` vs `for (c in "text") { ... }`"""
+    shared default Boolean? spaceBeforeValueIteratorClosingParenthesis;
+
+    """Decide whether there should be a space before the opening parenthesis of an if clause.
+       
+       For example: `if ('c' in "text") { ... }` vs `if('c' in "text") { ... }`"""
+    shared default Boolean? spaceBeforeIfOpeningParenthesis;
+
+    """Decide whether, in the case of an error, the formatter should attempt to recover and
+       continue or immediately exit.
+       
+       This is mostly for internal use; in the finished formatter, there shouldn’t be any errors
+       when formatting syntactically valid code."""
+    shared default Boolean? failFast;
+
+    """Decide whether there should be a space before a try-with-resources resource list.
+       
+       For example: `try (w = file.Writer()) { ... }` vs `try(w = file.Writer()) { ... }`"""
+    shared default Boolean? spaceBeforeResourceList;
+
+    """Decide whether there should be a space before a `catch` variable.
+       
+       For example: `catch (Exception e) { ... }` vs `catch(Exception e) { ... }`"""
+    shared default Boolean? spaceBeforeCatchVariable;
+
+    """Decide whether there should be a space before the opening parenthesis of a while clause.
+       
+       For example: `while (bool)` vs `while(bool)`"""
+    shared default Boolean? spaceBeforeWhileOpeningParenthesis;
+
+    """Decide whether there should be a space after the comma in a type argument or parameter list.
+       
+       For example: `Map<Key,Value>` vs `Map<Key, Value>`"""
+    shared default Boolean? spaceAfterTypeArgOrParamListComma;
+
+    """By how many levels the `extends` and `satisfies` should be indented.
+       
+       For example:
+       
+           // 2
+           class Foo()
+                   extends Bar()
+                   satisfies Baz {}
+           // vs
+           // 1
+           class Foo()
+               extends Bar()
+               satisfies Baz {}"""
+    shared default Integer? extendsSatisfiesPreIndent;
+
+    """If [[true]], print timing information to standard error.
+       The output is purely informational and its format may change at any time without notice;
+       it should not be used in scripts or something similar."""
+    shared default Boolean? time;
 }
 
 "A bundle of options for the formatter that control how the code should be formatted.
@@ -80,7 +286,32 @@ shared class FormattingOptions(
         spaceBeforeParamListOpeningParen = false,
         spaceAfterParamListOpeningParen = false,
         spaceBeforeParamListClosingParen = false,
-        spaceAfterParamListClosingParen = -10) extends SparseFormattingOptions() {
+        spaceAfterParamListClosingParen = -10,
+        inlineAnnotations = { "abstract", "actual", "annotation", "default", "final", "formal", "native", "optional", "shared", "variable" },
+        spaceBeforeMethodOrClassPositionalArgumentList = false,
+        spaceBeforeAnnotationPositionalArgumentList = true,
+        importStyle = multiLine,
+        spaceAroundImportAliasEqualsSign = false,
+        beforeLineCommentLineBreaks = 0..3,
+        afterLineCommentLineBreaks = 1..3,
+        beforeSingleCommentLineBreaks = 0..3,
+        afterSingleCommentLineBreaks = 0..3,
+        beforeMultiCommentLineBreaks = 1..3,
+        afterMultiCommentLineBreaks = 1..3,
+        typeParameterListLineBreaks = 0..1,
+        spaceAfterSequenceEnumerationOpeningBrace = true,
+        spaceBeforeSequenceEnumerationClosingBrace = true,
+        spaceBeforeForOpeningParenthesis = true,
+        spaceAfterValueIteratorOpeningParenthesis = false,
+        spaceBeforeValueIteratorClosingParenthesis = false,
+        spaceBeforeIfOpeningParenthesis = true,
+        failFast = false,
+        spaceBeforeResourceList = true,
+        spaceBeforeCatchVariable = true,
+        spaceBeforeWhileOpeningParenthesis = true,
+        spaceAfterTypeArgOrParamListComma = false,
+        extendsSatisfiesPreIndent = 2,
+        time = false) extends SparseFormattingOptions() {
 
     shared actual default IndentMode indentMode;
 
@@ -97,6 +328,56 @@ shared class FormattingOptions(
     shared actual default Boolean spaceBeforeParamListClosingParen;
 
     shared actual default Boolean|Integer spaceAfterParamListClosingParen;
+
+    shared actual default All|{String*} inlineAnnotations;
+
+    shared actual default Boolean spaceBeforeMethodOrClassPositionalArgumentList;
+
+    shared actual default Boolean spaceBeforeAnnotationPositionalArgumentList;
+
+    shared actual default ImportStyle importStyle;
+
+    shared actual default Boolean spaceAroundImportAliasEqualsSign;
+
+    shared actual default Range<Integer> beforeLineCommentLineBreaks;
+
+    shared actual default Range<Integer> afterLineCommentLineBreaks;
+
+    shared actual default Range<Integer> beforeSingleCommentLineBreaks;
+
+    shared actual default Range<Integer> afterSingleCommentLineBreaks;
+
+    shared actual default Range<Integer> beforeMultiCommentLineBreaks;
+
+    shared actual default Range<Integer> afterMultiCommentLineBreaks;
+
+    shared actual default Range<Integer> typeParameterListLineBreaks;
+
+    shared actual default Boolean spaceAfterSequenceEnumerationOpeningBrace;
+
+    shared actual default Boolean spaceBeforeSequenceEnumerationClosingBrace;
+
+    shared actual default Boolean spaceBeforeForOpeningParenthesis;
+
+    shared actual default Boolean spaceAfterValueIteratorOpeningParenthesis;
+
+    shared actual default Boolean spaceBeforeValueIteratorClosingParenthesis;
+
+    shared actual default Boolean spaceBeforeIfOpeningParenthesis;
+
+    shared actual default Boolean failFast;
+
+    shared actual default Boolean spaceBeforeResourceList;
+
+    shared actual default Boolean spaceBeforeCatchVariable;
+
+    shared actual default Boolean spaceBeforeWhileOpeningParenthesis;
+
+    shared actual default Boolean spaceAfterTypeArgOrParamListComma;
+
+    shared actual default Integer extendsSatisfiesPreIndent;
+
+    shared actual default Boolean time;
 }
 
 "A combination of several [[FormattingOptions]], of which some may be [[Sparse|SparseFormattingOptions]].
@@ -185,6 +466,231 @@ shared class CombinedOptions(FormattingOptions baseOptions, SparseFormattingOpti
         }
         return baseOptions.spaceAfterParamListClosingParen;
     }
+
+    shared actual All|{String*} inlineAnnotations {
+        for (options in decoration) {
+            if (exists option = options.inlineAnnotations) {
+                return option;
+            }
+        }
+        return baseOptions.inlineAnnotations;
+    }
+
+    shared actual Boolean spaceBeforeMethodOrClassPositionalArgumentList {
+        for (options in decoration) {
+            if (exists option = options.spaceBeforeMethodOrClassPositionalArgumentList) {
+                return option;
+            }
+        }
+        return baseOptions.spaceBeforeMethodOrClassPositionalArgumentList;
+    }
+
+    shared actual Boolean spaceBeforeAnnotationPositionalArgumentList {
+        for (options in decoration) {
+            if (exists option = options.spaceBeforeAnnotationPositionalArgumentList) {
+                return option;
+            }
+        }
+        return baseOptions.spaceBeforeAnnotationPositionalArgumentList;
+    }
+
+    shared actual ImportStyle importStyle {
+        for (options in decoration) {
+            if (exists option = options.importStyle) {
+                return option;
+            }
+        }
+        return baseOptions.importStyle;
+    }
+
+    shared actual Boolean spaceAroundImportAliasEqualsSign {
+        for (options in decoration) {
+            if (exists option = options.spaceAroundImportAliasEqualsSign) {
+                return option;
+            }
+        }
+        return baseOptions.spaceAroundImportAliasEqualsSign;
+    }
+
+    shared actual Range<Integer> beforeLineCommentLineBreaks {
+        for (options in decoration) {
+            if (exists option = options.beforeLineCommentLineBreaks) {
+                return option;
+            }
+        }
+        return baseOptions.beforeLineCommentLineBreaks;
+    }
+
+    shared actual Range<Integer> afterLineCommentLineBreaks {
+        for (options in decoration) {
+            if (exists option = options.afterLineCommentLineBreaks) {
+                return option;
+            }
+        }
+        return baseOptions.afterLineCommentLineBreaks;
+    }
+
+    shared actual Range<Integer> beforeSingleCommentLineBreaks {
+        for (options in decoration) {
+            if (exists option = options.beforeSingleCommentLineBreaks) {
+                return option;
+            }
+        }
+        return baseOptions.beforeSingleCommentLineBreaks;
+    }
+
+    shared actual Range<Integer> afterSingleCommentLineBreaks {
+        for (options in decoration) {
+            if (exists option = options.afterSingleCommentLineBreaks) {
+                return option;
+            }
+        }
+        return baseOptions.afterSingleCommentLineBreaks;
+    }
+
+    shared actual Range<Integer> beforeMultiCommentLineBreaks {
+        for (options in decoration) {
+            if (exists option = options.beforeMultiCommentLineBreaks) {
+                return option;
+            }
+        }
+        return baseOptions.beforeMultiCommentLineBreaks;
+    }
+
+    shared actual Range<Integer> afterMultiCommentLineBreaks {
+        for (options in decoration) {
+            if (exists option = options.afterMultiCommentLineBreaks) {
+                return option;
+            }
+        }
+        return baseOptions.afterMultiCommentLineBreaks;
+    }
+
+    shared actual Range<Integer> typeParameterListLineBreaks {
+        for (options in decoration) {
+            if (exists option = options.typeParameterListLineBreaks) {
+                return option;
+            }
+        }
+        return baseOptions.typeParameterListLineBreaks;
+    }
+
+    shared actual Boolean spaceAfterSequenceEnumerationOpeningBrace {
+        for (options in decoration) {
+            if (exists option = options.spaceAfterSequenceEnumerationOpeningBrace) {
+                return option;
+            }
+        }
+        return baseOptions.spaceAfterSequenceEnumerationOpeningBrace;
+    }
+
+    shared actual Boolean spaceBeforeSequenceEnumerationClosingBrace {
+        for (options in decoration) {
+            if (exists option = options.spaceBeforeSequenceEnumerationClosingBrace) {
+                return option;
+            }
+        }
+        return baseOptions.spaceBeforeSequenceEnumerationClosingBrace;
+    }
+
+    shared actual Boolean spaceBeforeForOpeningParenthesis {
+        for (options in decoration) {
+            if (exists option = options.spaceBeforeForOpeningParenthesis) {
+                return option;
+            }
+        }
+        return baseOptions.spaceBeforeForOpeningParenthesis;
+    }
+
+    shared actual Boolean spaceAfterValueIteratorOpeningParenthesis {
+        for (options in decoration) {
+            if (exists option = options.spaceAfterValueIteratorOpeningParenthesis) {
+                return option;
+            }
+        }
+        return baseOptions.spaceAfterValueIteratorOpeningParenthesis;
+    }
+
+    shared actual Boolean spaceBeforeValueIteratorClosingParenthesis {
+        for (options in decoration) {
+            if (exists option = options.spaceBeforeValueIteratorClosingParenthesis) {
+                return option;
+            }
+        }
+        return baseOptions.spaceBeforeValueIteratorClosingParenthesis;
+    }
+
+    shared actual Boolean spaceBeforeIfOpeningParenthesis {
+        for (options in decoration) {
+            if (exists option = options.spaceBeforeIfOpeningParenthesis) {
+                return option;
+            }
+        }
+        return baseOptions.spaceBeforeIfOpeningParenthesis;
+    }
+
+    shared actual Boolean failFast {
+        for (options in decoration) {
+            if (exists option = options.failFast) {
+                return option;
+            }
+        }
+        return baseOptions.failFast;
+    }
+
+    shared actual Boolean spaceBeforeResourceList {
+        for (options in decoration) {
+            if (exists option = options.spaceBeforeResourceList) {
+                return option;
+            }
+        }
+        return baseOptions.spaceBeforeResourceList;
+    }
+
+    shared actual Boolean spaceBeforeCatchVariable {
+        for (options in decoration) {
+            if (exists option = options.spaceBeforeCatchVariable) {
+                return option;
+            }
+        }
+        return baseOptions.spaceBeforeCatchVariable;
+    }
+
+    shared actual Boolean spaceBeforeWhileOpeningParenthesis {
+        for (options in decoration) {
+            if (exists option = options.spaceBeforeWhileOpeningParenthesis) {
+                return option;
+            }
+        }
+        return baseOptions.spaceBeforeWhileOpeningParenthesis;
+    }
+
+    shared actual Boolean spaceAfterTypeArgOrParamListComma {
+        for (options in decoration) {
+            if (exists option = options.spaceAfterTypeArgOrParamListComma) {
+                return option;
+            }
+        }
+        return baseOptions.spaceAfterTypeArgOrParamListComma;
+    }
+
+    shared actual Integer extendsSatisfiesPreIndent {
+        for (options in decoration) {
+            if (exists option = options.extendsSatisfiesPreIndent) {
+                return option;
+            }
+        }
+        return baseOptions.extendsSatisfiesPreIndent;
+    }
+
+    shared actual Boolean time {
+        for (options in decoration) {
+            if (exists option = options.time) {
+                return option;
+            }
+        }
+        return baseOptions.time;
+    }
 }
 
 "A subclass of [[FormattingOptions]] that makes its attributes [[variable]].
@@ -200,12 +706,37 @@ class VariableOptions(FormattingOptions baseOptions) extends FormattingOptions()
     shared actual variable Boolean spaceAfterParamListOpeningParen = baseOptions.spaceAfterParamListOpeningParen;
     shared actual variable Boolean spaceBeforeParamListClosingParen = baseOptions.spaceBeforeParamListClosingParen;
     shared actual variable Boolean|Integer spaceAfterParamListClosingParen = baseOptions.spaceAfterParamListClosingParen;
+    shared actual variable All|{String*} inlineAnnotations = baseOptions.inlineAnnotations;
+    shared actual variable Boolean spaceBeforeMethodOrClassPositionalArgumentList = baseOptions.spaceBeforeMethodOrClassPositionalArgumentList;
+    shared actual variable Boolean spaceBeforeAnnotationPositionalArgumentList = baseOptions.spaceBeforeAnnotationPositionalArgumentList;
+    shared actual variable ImportStyle importStyle = baseOptions.importStyle;
+    shared actual variable Boolean spaceAroundImportAliasEqualsSign = baseOptions.spaceAroundImportAliasEqualsSign;
+    shared actual variable Range<Integer> beforeLineCommentLineBreaks = baseOptions.beforeLineCommentLineBreaks;
+    shared actual variable Range<Integer> afterLineCommentLineBreaks = baseOptions.afterLineCommentLineBreaks;
+    shared actual variable Range<Integer> beforeSingleCommentLineBreaks = baseOptions.beforeSingleCommentLineBreaks;
+    shared actual variable Range<Integer> afterSingleCommentLineBreaks = baseOptions.afterSingleCommentLineBreaks;
+    shared actual variable Range<Integer> beforeMultiCommentLineBreaks = baseOptions.beforeMultiCommentLineBreaks;
+    shared actual variable Range<Integer> afterMultiCommentLineBreaks = baseOptions.afterMultiCommentLineBreaks;
+    shared actual variable Range<Integer> typeParameterListLineBreaks = baseOptions.typeParameterListLineBreaks;
+    shared actual variable Boolean spaceAfterSequenceEnumerationOpeningBrace = baseOptions.spaceAfterSequenceEnumerationOpeningBrace;
+    shared actual variable Boolean spaceBeforeSequenceEnumerationClosingBrace = baseOptions.spaceBeforeSequenceEnumerationClosingBrace;
+    shared actual variable Boolean spaceBeforeForOpeningParenthesis = baseOptions.spaceBeforeForOpeningParenthesis;
+    shared actual variable Boolean spaceAfterValueIteratorOpeningParenthesis = baseOptions.spaceAfterValueIteratorOpeningParenthesis;
+    shared actual variable Boolean spaceBeforeValueIteratorClosingParenthesis = baseOptions.spaceBeforeValueIteratorClosingParenthesis;
+    shared actual variable Boolean spaceBeforeIfOpeningParenthesis = baseOptions.spaceBeforeIfOpeningParenthesis;
+    shared actual variable Boolean failFast = baseOptions.failFast;
+    shared actual variable Boolean spaceBeforeResourceList = baseOptions.spaceBeforeResourceList;
+    shared actual variable Boolean spaceBeforeCatchVariable = baseOptions.spaceBeforeCatchVariable;
+    shared actual variable Boolean spaceBeforeWhileOpeningParenthesis = baseOptions.spaceBeforeWhileOpeningParenthesis;
+    shared actual variable Boolean spaceAfterTypeArgOrParamListComma = baseOptions.spaceAfterTypeArgOrParamListComma;
+    shared actual variable Integer extendsSatisfiesPreIndent = baseOptions.extendsSatisfiesPreIndent;
+    shared actual variable Boolean time = baseOptions.time;
 }
 
 VariableOptions parseFormattingOptions({<String->{String+}>*} entries, FormattingOptions baseOptions) {
     // read included files
     variable VariableOptions options = VariableOptions(baseOptions);
-    if(exists includes = LazyMap(entries)["include"]) {
+    if(exists includes = entries.find((String->{String+} entry) => entry.key == "include")?.item) {
         for(include in includes) {
             options = variableFormattingFile(include, options);
         }
@@ -277,6 +808,185 @@ VariableOptions parseFormattingOptions({<String->{String+}>*} entries, Formattin
                 throw Exception("Can't parse value '``optionValue``' for option 'spaceAfterParamListClosingParen'!");
             }
         }
+        case ("inlineAnnotations") {
+            if ("all" == optionValue) {
+                options.inlineAnnotations = all;
+            } else if (!{ for (s in optionValue.split()) s }.empty) {
+                options.inlineAnnotations = { for (s in optionValue.split()) s };
+            } else {
+                throw Exception("Can't parse value '``optionValue``' for option 'inlineAnnotations'!");
+            }
+        }
+        case ("spaceBeforeMethodOrClassPositionalArgumentList") {
+            if (exists option = parseBoolean(optionValue)) {
+                options.spaceBeforeMethodOrClassPositionalArgumentList = option;
+            } else {
+                throw Exception("Can't parse value '``optionValue``' for option 'spaceBeforeMethodOrClassPositionalArgumentList'!");
+            }
+        }
+        case ("spaceBeforeAnnotationPositionalArgumentList") {
+            if (exists option = parseBoolean(optionValue)) {
+                options.spaceBeforeAnnotationPositionalArgumentList = option;
+            } else {
+                throw Exception("Can't parse value '``optionValue``' for option 'spaceBeforeAnnotationPositionalArgumentList'!");
+            }
+        }
+        case ("importStyle") {
+            if ("singleLine" == optionValue) {
+                options.importStyle = singleLine;
+            } else if ("multiLine" == optionValue) {
+                options.importStyle = multiLine;
+            } else {
+                throw Exception("Can't parse value '``optionValue``' for option 'importStyle'!");
+            }
+        }
+        case ("spaceAroundImportAliasEqualsSign") {
+            if (exists option = parseBoolean(optionValue)) {
+                options.spaceAroundImportAliasEqualsSign = option;
+            } else {
+                throw Exception("Can't parse value '``optionValue``' for option 'spaceAroundImportAliasEqualsSign'!");
+            }
+        }
+        case ("beforeLineCommentLineBreaks") {
+            if (exists option = parseIntegerRange(optionValue)) {
+                options.beforeLineCommentLineBreaks = option;
+            } else {
+                throw Exception("Can't parse value '``optionValue``' for option 'beforeLineCommentLineBreaks'!");
+            }
+        }
+        case ("afterLineCommentLineBreaks") {
+            if (exists option = parseIntegerRange(optionValue)) {
+                options.afterLineCommentLineBreaks = option;
+            } else {
+                throw Exception("Can't parse value '``optionValue``' for option 'afterLineCommentLineBreaks'!");
+            }
+        }
+        case ("beforeSingleCommentLineBreaks") {
+            if (exists option = parseIntegerRange(optionValue)) {
+                options.beforeSingleCommentLineBreaks = option;
+            } else {
+                throw Exception("Can't parse value '``optionValue``' for option 'beforeSingleCommentLineBreaks'!");
+            }
+        }
+        case ("afterSingleCommentLineBreaks") {
+            if (exists option = parseIntegerRange(optionValue)) {
+                options.afterSingleCommentLineBreaks = option;
+            } else {
+                throw Exception("Can't parse value '``optionValue``' for option 'afterSingleCommentLineBreaks'!");
+            }
+        }
+        case ("beforeMultiCommentLineBreaks") {
+            if (exists option = parseIntegerRange(optionValue)) {
+                options.beforeMultiCommentLineBreaks = option;
+            } else {
+                throw Exception("Can't parse value '``optionValue``' for option 'beforeMultiCommentLineBreaks'!");
+            }
+        }
+        case ("afterMultiCommentLineBreaks") {
+            if (exists option = parseIntegerRange(optionValue)) {
+                options.afterMultiCommentLineBreaks = option;
+            } else {
+                throw Exception("Can't parse value '``optionValue``' for option 'afterMultiCommentLineBreaks'!");
+            }
+        }
+        case ("typeParameterListLineBreaks") {
+            if (exists option = parseIntegerRange(optionValue)) {
+                options.typeParameterListLineBreaks = option;
+            } else {
+                throw Exception("Can't parse value '``optionValue``' for option 'typeParameterListLineBreaks'!");
+            }
+        }
+        case ("spaceAfterSequenceEnumerationOpeningBrace") {
+            if (exists option = parseBoolean(optionValue)) {
+                options.spaceAfterSequenceEnumerationOpeningBrace = option;
+            } else {
+                throw Exception("Can't parse value '``optionValue``' for option 'spaceAfterSequenceEnumerationOpeningBrace'!");
+            }
+        }
+        case ("spaceBeforeSequenceEnumerationClosingBrace") {
+            if (exists option = parseBoolean(optionValue)) {
+                options.spaceBeforeSequenceEnumerationClosingBrace = option;
+            } else {
+                throw Exception("Can't parse value '``optionValue``' for option 'spaceBeforeSequenceEnumerationClosingBrace'!");
+            }
+        }
+        case ("spaceBeforeForOpeningParenthesis") {
+            if (exists option = parseBoolean(optionValue)) {
+                options.spaceBeforeForOpeningParenthesis = option;
+            } else {
+                throw Exception("Can't parse value '``optionValue``' for option 'spaceBeforeForOpeningParenthesis'!");
+            }
+        }
+        case ("spaceAfterValueIteratorOpeningParenthesis") {
+            if (exists option = parseBoolean(optionValue)) {
+                options.spaceAfterValueIteratorOpeningParenthesis = option;
+            } else {
+                throw Exception("Can't parse value '``optionValue``' for option 'spaceAfterValueIteratorOpeningParenthesis'!");
+            }
+        }
+        case ("spaceBeforeValueIteratorClosingParenthesis") {
+            if (exists option = parseBoolean(optionValue)) {
+                options.spaceBeforeValueIteratorClosingParenthesis = option;
+            } else {
+                throw Exception("Can't parse value '``optionValue``' for option 'spaceBeforeValueIteratorClosingParenthesis'!");
+            }
+        }
+        case ("spaceBeforeIfOpeningParenthesis") {
+            if (exists option = parseBoolean(optionValue)) {
+                options.spaceBeforeIfOpeningParenthesis = option;
+            } else {
+                throw Exception("Can't parse value '``optionValue``' for option 'spaceBeforeIfOpeningParenthesis'!");
+            }
+        }
+        case ("failFast") {
+            if (exists option = parseBoolean(optionValue)) {
+                options.failFast = option;
+            } else {
+                throw Exception("Can't parse value '``optionValue``' for option 'failFast'!");
+            }
+        }
+        case ("spaceBeforeResourceList") {
+            if (exists option = parseBoolean(optionValue)) {
+                options.spaceBeforeResourceList = option;
+            } else {
+                throw Exception("Can't parse value '``optionValue``' for option 'spaceBeforeResourceList'!");
+            }
+        }
+        case ("spaceBeforeCatchVariable") {
+            if (exists option = parseBoolean(optionValue)) {
+                options.spaceBeforeCatchVariable = option;
+            } else {
+                throw Exception("Can't parse value '``optionValue``' for option 'spaceBeforeCatchVariable'!");
+            }
+        }
+        case ("spaceBeforeWhileOpeningParenthesis") {
+            if (exists option = parseBoolean(optionValue)) {
+                options.spaceBeforeWhileOpeningParenthesis = option;
+            } else {
+                throw Exception("Can't parse value '``optionValue``' for option 'spaceBeforeWhileOpeningParenthesis'!");
+            }
+        }
+        case ("spaceAfterTypeArgOrParamListComma") {
+            if (exists option = parseBoolean(optionValue)) {
+                options.spaceAfterTypeArgOrParamListComma = option;
+            } else {
+                throw Exception("Can't parse value '``optionValue``' for option 'spaceAfterTypeArgOrParamListComma'!");
+            }
+        }
+        case ("extendsSatisfiesPreIndent") {
+            if (exists option = parseInteger(optionValue)) {
+                options.extendsSatisfiesPreIndent = option;
+            } else {
+                throw Exception("Can't parse value '``optionValue``' for option 'extendsSatisfiesPreIndent'!");
+            }
+        }
+        case ("time") {
+            if (exists option = parseBoolean(optionValue)) {
+                options.time = option;
+            } else {
+                throw Exception("Can't parse value '``optionValue``' for option 'time'!");
+            }
+        }
         else {
             throw Exception("Unknown option '``optionName``'!");
         }
@@ -284,18 +994,4 @@ VariableOptions parseFormattingOptions({<String->{String+}>*} entries, Formattin
     
     return options;
 }
-```
-
-###Unlimited.ceylon
-```ceylon
-/*
- * DO NOT MODIFY THIS FILE
- *
- * It is generated by the source_gen.ceylon.formatter module (folder source-gen),
- * specifically the formattingOptions package therein.
- */
-
-shared abstract class Unlimited() of unlimited {}
-
-shared object unlimited extends Unlimited() {}
 ```
