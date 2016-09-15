@@ -1,6 +1,4 @@
-Rough release process for `ceylon.formatter` 1.3.0:
-
-**This release is currently in progress.**
+Release process for `ceylon.formatter` 1.3.0:
 
 Choose a timestamp: `date +%s`, round it a bit, check with `date -d @<rounded timestamp>` that it’s still plausible.
 
@@ -79,3 +77,48 @@ ls modules # check that the only folder inside is test, i. e., the ceylon.forma
 ```
 
 Publish the upload.
+
+Run the tests again, this time from Herd.
+
+```sh
+rm -rf ~/.ceylon/cache
+ceylon test test.ceylon.formatter
+```
+
+Edit the build script to change the repo URL back to Herd. Run it again:
+
+```sh
+time sudo systemd-nspawn --ephemeral -D /var/lib/machines/Debian-Stretch-ceylondeps /bin/bash < build
+```
+
+Rejoice that the checksums are still identical.
+
+Write and create the tag.
+
+```sh
+git tag -s -F CHANGES 1.3.0
+```
+
+Verify one last time that the reproducible build works on a completely fresh Debian system.
+
+```sh
+git show --pretty=format:%m 1.3.0 | sed -n '/#!/,/exit 0/{s/^    //;p}' | sudo systemd-nspawn --ephemeral -D /var/lib/machines/Debian-Stretch-Base /bin/bash
+```
+
+Push the tag. Go to the GitHub release page and edit the tag to turn the message into proper Markdown (mostly: undo line breaking).
+
+Download the release files from Herd:
+
+```sh
+wget https://modules.ceylon-lang.org/repo/1/ceylon/formatter/1.3.0/ceylon.formatter-1.3.0.{src,car,scripts.zip}{,.sha1}
+```
+
+Verify that you have 6 files:
+
+```sh
+find -type f | wc -l
+```
+
+Add them all to the GitHub release, in groups of about 3 files. (If you upload them all at once, you get an error, and you’ll have to delete them all again one by one. Very annoying.)
+
+Publish the GitHub release. Tweet about it once @ceylonlang has tweeted about the general release.
