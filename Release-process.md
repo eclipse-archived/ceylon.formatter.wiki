@@ -4,12 +4,52 @@ Rough release process for `ceylon.formatter` 1.3.0:
 
 Choose a timestamp: `date +%s`, round it a bit, check with `date -d @<rounded timestamp>` that it’s still plausible.
 
-Create a base Debian image:
+Copy the reproducible build script from the `1.2.2` tag. Update version and timestamp. Update dependency install step for Debian. Update Ceylon install step for Debian. Update the path in the `sed build.properties` command. The result may be found here: [gist](https://gist.github.com/lucaswerkmeister/5f92ceb6ddf968abdacbd702e36b7a3c)
+
+Have a Debian container ready, for example created with `mkosi`. Clone it into `Debian-Stretch-ceylondeps`. Edit the build script to add an `exit` just before the “build project” step, and run it in the container.
+
 ```sh
-sudo mkosi -d debian -r stretch -o /var/lib/machines/Debian-Stretch-Base -t subvolume
+time sudo systemd-nspawn -D /var/lib/machines/Debian-Stretch-ceylondeps /bin/bash < build
 ```
 
-Create an image for Ceylon 1.3.0:
+Clone the container again into a persistent container for the release.
+
 ```sh
-sudo machinectl clone Debian-Stretch-Base Ceylon-1.3.0-Debian
+sudo machinectl clone Debian-Stretch-ceylondeps Debian-Stretch-formatter-1.3.0
 ```
+
+Edit the build script to move the “exit” above the “compare checksums” step, and run it in the container.
+
+```sh
+time sudo systemd-nspawn -D /var/lib/machines/Debian-Stretch-formatter-1.3.0 /bin/bash < build
+```
+
+Enter the container.
+
+```sh
+sudo systemd-nspawn -D /var/lib/machines/Debian-Stretch-formatter-1.3.0
+```
+
+Build the formatter documentation and the plugin.
+
+```sh
+cd /opt/ceylon.formatter/
+ceylon doc ceylon.formatter/1.3.0
+ceylon plugin pack ceylon.formatter
+```
+
+Create a Herd upload. Upload everything with `ceylon copy`.
+
+```sh
+ceylon copy --out https://modules.ceylon-lang.org/uploads/XXX/repo/ --user lucaswerkmeister --pass 'XXX' --all ceylon.formatter/1.3.0
+```
+
+Verify that the upload contains everything and has no warnings. Most importantly: **do not forget the plugin script.** Herd does *not* warn about that if it’s missing. (See [ceylon/ceylon-herd#253](https://github.com/ceylon/ceylon-herd/issues/253).)
+
+Edit the build script to change the repo URL to the upload’s public URL, and remove the exit. Run it in an ephemeral version of the container.
+
+```sh
+time sudo systemd-nspawn --ephemeral -D /var/lib/machines/Debian-Stretch-ceylondeps /bin/bash < build
+```
+
+Rejoice that it prints two identical checksums at the end.
