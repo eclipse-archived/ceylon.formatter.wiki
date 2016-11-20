@@ -10,6 +10,12 @@ Have a Debian container ready, for example created with `mkosi`. Clone it into `
 time sudo systemd-nspawn -M Debian-Stretch-ceylondeps-1.3.1 < build
 ```
 
+That image took quite some time to create, so let’s make sure we don’t accidentally taint it.
+
+```sh
+sudo machinectl read-only Debian-Stretch-ceylondeps-1.3.1 true
+```
+
 ---
 
 Release process for `ceylon.formatter` 1.3.0:
