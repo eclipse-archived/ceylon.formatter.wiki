@@ -1,3 +1,13 @@
+Release process for `ceylon.formatter` 1.3.1:
+
+Choose a timestamp: `date +%s`, round it a bit, check with `date -d @<rounded timestamp>` that it’s still plausible.
+
+Copy the reproducible build script from the `1.3.0` tag. Update version and timestamp.
+
+Have a Debian container ready, for example created with `mkosi`. Clone it into `Debian-Stretch-ceylondeps`. Edit the build script to add an `exit` just before the “build project” step, and run it in the container.
+
+---
+
 Release process for `ceylon.formatter` 1.3.0:
 
 Choose a timestamp: `date +%s`, round it a bit, check with `date -d @<rounded timestamp>` that it’s still plausible.
