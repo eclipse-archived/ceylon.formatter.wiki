@@ -4,7 +4,7 @@ Choose a timestamp: `date +%s`, round it a bit, check with `date -d @<rounded ti
 
 Copy the reproducible build script from the `1.3.0` tag. Update version and timestamp.
 
-Have a Debian container ready, for example created with `mkosi`. Clone it into `Debian-Stretch-ceylondeps-1.3.1`.
+Have a Debian container ready, for example created with `mkosi`. Clone it into `Debian-Stretch-ceylondeps-1.3.1`. (Note for the future: perhaps try an image with Java 7 next time?)
 
 ```bash
 sudo machinectl clone Debian-Stretch-{Base,ceylondeps-1.3.1}
@@ -116,6 +116,16 @@ Verify one last time that the reproducible build works on a completely fresh Deb
 ```sh
 git show --pretty=format:%m 1.3.1 | sed -n '/#!/,/exit 0/{s/^    //;s/checkout /checkout version-/;p}' | sudo systemd-nspawn --ephemeral -M Debian-Stretch-Base /bin/bash
 ```
+
+Push the tag. Test the ultra-condensed “tweet” version of the reproducible build script:
+
+```bash
+mkdir deb
+sudo debootstrap stretch deb
+git show 1.3.1 | sed -n '/#!/,/exit 0/p' | sudo systemd-nspawn -D deb /bin/bash
+```
+
+(Needs Stretch for Java 8. Try to build on Java 7 next time, perhaps?)
 
 ---
 
