@@ -16,6 +16,18 @@ That image took quite some time to create, so let’s make sure we don’t accid
 sudo machinectl read-only Debian-Stretch-ceylondeps-1.3.1 true
 ```
 
+Clone the container again into a persistent container for the release.
+
+```sh
+sudo machinectl clone Debian-Stretch-{ceylondeps,formatter}-1.3.1
+```
+
+Edit the build script to move the “exit” above the “compare checksums” step, and to change the `git checkout $version` to `git checkout version-$version` (add `version-` – we’re checking out the branch, not the tag). Run it in the container.
+
+```sh
+time sudo systemd-nspawn -D /var/lib/machines/Debian-Stretch-formatter-1.3.1 /bin/bash < build
+```
+
 ---
 
 Release process for `ceylon.formatter` 1.3.0:
