@@ -88,6 +88,15 @@ ceylon test --rep https://modules.ceylon-lang.org/uploads/78977/public/repo/ --r
 ls modules # check that the only folder inside is test, i. e., the ceylon.formatter module really came from the Herd upload
 ```
 
+Publish the upload.
+
+Run the tests again, this time from Herd.
+
+```sh
+rm -rf ~/.ceylon/cache
+ceylon test test.ceylon.formatter
+```
+
 ---
 
 Release process for `ceylon.formatter` 1.3.0:
