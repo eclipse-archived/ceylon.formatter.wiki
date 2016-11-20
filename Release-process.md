@@ -28,6 +28,20 @@ Edit the build script to move the “exit” above the “compare checksums” s
 time sudo systemd-nspawn -D /var/lib/machines/Debian-Stretch-formatter-1.3.1 /bin/bash < build
 ```
 
+Enter the container.
+
+```sh
+sudo systemd-nspawn -D /var/lib/machines/Debian-Stretch-formatter-1.3.1
+```
+
+Build the formatter documentation and the plugin.
+
+```sh
+cd /opt/ceylon.formatter/
+ceylon doc ceylon.formatter/1.3.1
+ceylon plugin pack ceylon.formatter
+```
+
 ---
 
 Release process for `ceylon.formatter` 1.3.0:
