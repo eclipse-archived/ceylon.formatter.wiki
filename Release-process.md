@@ -4,16 +4,34 @@ Choose a timestamp: `date +%s`, round it a bit, check with `date -d @<rounded ti
 
 Copy the reproducible build script from the `1.3.0` tag. Update version and timestamp.
 
-Have a Debian container ready, for example created with `mkosi`. Clone it into `Debian-Stretch-ceylondeps-1.3.1`. Edit the build script to add an `exit` just before the “build project” step, and run it in the container.
+Have a Debian container ready, for example created with `mkosi`. Clone it into `Debian-Stretch-ceylondeps-1.3.1`.
 
-```sh
+```bash
+sudo machinectl clone Debian-Stretch-{Base,ceylondeps-1.3.1}
+```
+
+Edit the build script to add an `exit` just before the “build project” step, and run it in the container.
+
+```bash
 time sudo systemd-nspawn -M Debian-Stretch-ceylondeps-1.3.1 < build
 ```
 
 That image took quite some time to create, so let’s make sure we don’t accidentally taint it.
 
-```sh
+```bash
 sudo machinectl read-only Debian-Stretch-ceylondeps-1.3.1 true
+```
+
+Clone the container again into a persistent container for the release.
+
+```sh
+sudo machinectl clone Debian-Stretch-{ceylondeps,formatter}-1.3.1
+```
+
+Edit the build script to move the “exit” above the “compare checksums” step, and run it in the container.
+
+```sh
+time sudo systemd-nspawn -D /var/lib/machines/Debian-Stretch-formatter-1.3.1 /bin/bash < build
 ```
 
 ---
