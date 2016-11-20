@@ -42,6 +42,14 @@ ceylon doc ceylon.formatter/1.3.1
 ceylon plugin pack ceylon.formatter
 ```
 
+Create a Herd upload. Upload everything with `ceylon copy`.
+
+```sh
+ceylon copy --out https://modules.ceylon-lang.org/uploads/XXX/repo/ --user lucaswerkmeister --pass 'XXX' --all ceylon.formatter/1.3.0
+```
+
+Verify that the upload contains everything and has no warnings. Most importantly: **do not forget the plugin script.** Herd does *not* warn about that if it’s missing. (See [ceylon/ceylon-herd#253](https://github.com/ceylon/ceylon-herd/issues/253).)
+
 ---
 
 Release process for `ceylon.formatter` 1.3.0:
