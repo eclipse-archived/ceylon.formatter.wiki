@@ -16,40 +16,6 @@ That image took quite some time to create, so let’s make sure we don’t accid
 sudo machinectl read-only Debian-Stretch-ceylondeps-1.3.1 true
 ```
 
-Clone the container again into a persistent container for the release.
-
-```sh
-sudo machinectl clone Debian-Stretch-{ceylondeps,formatter}-1.3.1
-```
-
-Edit the build script to move the “exit” above the “compare checksums” step, and to change the `git checkout $version` to `git checkout version-$version` (add `version-` – we’re checking out the branch, not the tag). Run it in the container.
-
-```sh
-time sudo systemd-nspawn -D /var/lib/machines/Debian-Stretch-formatter-1.3.1 /bin/bash < build
-```
-
-Enter the container.
-
-```sh
-sudo systemd-nspawn -D /var/lib/machines/Debian-Stretch-formatter-1.3.1
-```
-
-Build the formatter documentation and the plugin.
-
-```sh
-cd /opt/ceylon.formatter/
-ceylon doc ceylon.formatter/1.3.1
-ceylon plugin pack ceylon.formatter
-```
-
-Create a Herd upload. Upload everything with `ceylon copy`.
-
-```sh
-ceylon copy --out https://modules.ceylon-lang.org/uploads/XXX/repo/ --user lucaswerkmeister --pass 'XXX' --all ceylon.formatter/1.3.0
-```
-
-Verify that the upload contains everything and has no warnings. Most importantly: **do not forget the plugin script.** Herd does *not* warn about that if it’s missing. (See [ceylon/ceylon-herd#253](https://github.com/ceylon/ceylon-herd/issues/253).)
-
 ---
 
 Release process for `ceylon.formatter` 1.3.0:
