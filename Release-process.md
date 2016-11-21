@@ -103,6 +103,14 @@ rm -rf ~/.ceylon/cache
 ceylon test test.ceylon.formatter
 ```
 
+Edit the build script to change the repo URL back to Herd. Run it again:
+
+```sh
+time sudo systemd-nspawn --ephemeral -M Debian-Jessie-ceylondeps-1.3.1 /bin/bash < build
+```
+
+Rejoice that the checksums are still identical.
+
 ---
 
 Release process for `ceylon.formatter` 1.3.1:
