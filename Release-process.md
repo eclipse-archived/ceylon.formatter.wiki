@@ -111,6 +111,20 @@ time sudo systemd-nspawn --ephemeral -M Debian-Jessie-ceylondeps-1.3.1 /bin/bash
 
 Rejoice that the checksums are still identical.
 
+Remove the `version-` qualifier from the `git checkout` line in the build script. Write and create the tag.
+
+```sh
+git tag -s -F CHANGES 1.3.1
+```
+
+Verify one last time that the reproducible build works on a completely fresh Debian system. Since the tag hasn’t been pushed yet, we re-add the `version-` qualifier in `sed`.
+
+```sh
+git show --pretty=format:%m 1.3.1 | sed -n '/#!/,/exit 0/{s/^    //;s/checkout /checkout version-/;p}' | sudo systemd-nspawn --ephemeral -M Debian-Jessie-Base /bin/bash
+```
+
+(Note: as of this writing, the above has not yet finished running. To be continued.)
+
 ---
 
 Release process for `ceylon.formatter` 1.3.1:
