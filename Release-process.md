@@ -40,7 +40,19 @@ Edit the build script to move the “exit” above the “compare checksums” s
 time sudo systemd-nspawn -M Debian-Jessie-formatter-1.3.1 /bin/bash < build
 ```
 
-(Currently awaiting `ceylon.file` to be published on Herd. To be continued…)
+Enter the container.
+
+```sh
+sudo systemd-nspawn -M Debian-Jessie-formatter-1.3.1
+```
+
+Build the formatter documentation and the plugin.
+
+```sh
+cd /opt/ceylon.formatter/
+ceylon doc ceylon.formatter/1.3.1
+ceylon plugin pack ceylon.formatter
+```
 
 ---
 
