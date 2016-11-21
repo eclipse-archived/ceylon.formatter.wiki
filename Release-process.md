@@ -123,7 +123,33 @@ Verify one last time that the reproducible build works on a completely fresh Deb
 git show --pretty=format:%m 1.3.1 | sed -n '/#!/,/exit 0/{s/^    //;s/checkout /checkout version-/;p}' | sudo systemd-nspawn --ephemeral -M Debian-Jessie-Base /bin/bash
 ```
 
-(Note: as of this writing, the above has not yet finished running. To be continued.)
+Push the tag. Test the ultra-condensed “tweet” version of the reproducible build script:
+
+```bash
+mkdir deb
+sudo debootstrap stretch deb
+git show 1.3.1 | sed -n '/#!/,/exit 0/p' | sudo systemd-nspawn -D deb /bin/bash
+```
+
+At this point, the catastrophe happens. The “tweet” version produces a different hash. Running from `Debian-Jessie-Base` consistently produces the hash on Herd and running from a new `debootstrap` consistently does not, even though `Debian-Jessie-Base` is completely up to date (no new packages). The difference is just differently ordered manifest entries, but I couldn’t figure out how to resolve this issue. The tag message now simply reports it.
+
+Go to the GitHub release page and edit the tag to turn the message into proper Markdown (mostly: undo line breaking).
+
+Download the release files from Herd:
+
+```sh
+wget https://modules.ceylon-lang.org/repo/1/ceylon/formatter/1.3.1/ceylon.formatter-1.3.1.{src,car,scripts.zip}{,.sha1}
+```
+
+Verify that you have 6 files:
+
+```sh
+find -type f | wc -l
+```
+
+Add them all to the GitHub release, in groups of about 3 files. (If you upload them all at once, you get an error, and you’ll have to delete them all again one by one. Very annoying.)
+
+Publish the GitHub release. Tweet about it once @ceylonlang has tweeted about the general release.
 
 ---
 
