@@ -62,6 +62,14 @@ ceylon copy --out https://modules.ceylon-lang.org/uploads/83804/repo/ --user luc
 
 Verify that the upload contains everything and has no warnings. Most importantly: **do not forget the plugin script.** Herd does *not* warn about that if it’s missing. (See [ceylon/ceylon-herd#253](https://github.com/ceylon/ceylon-herd/issues/253).)
 
+Edit the build script to change the repo URL to the upload’s public URL, and remove the exit. Run it in an ephemeral version of the container.
+
+```sh
+time sudo systemd-nspawn --ephemeral -M Debian-Jessie-ceylondeps-1.3.1 /bin/bash < build
+```
+
+Rejoice that it prints two identical checksums at the end.
+
 ---
 
 Release process for `ceylon.formatter` 1.3.1:
