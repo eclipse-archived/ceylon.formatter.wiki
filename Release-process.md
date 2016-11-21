@@ -4,6 +4,52 @@ Choose a timestamp: `date +%s`, round it a bit, check with `date -d @<rounded ti
 
 Copy the reproducible build script from the `1.3.0` tag. Update version and timestamp.
 
+Create a Debian Jessie container.
+
+```bash
+time sudo mkosi -d debian -r jessie -t subvolume -o /var/lib/machines/Debian-Jessie-Base
+```
+
+Clone it into `Debian-Jessie-ceylondeps-1.3.1`.
+
+```bash
+sudo machinectl clone Debian-Jessie-{Base,ceylondeps-1.3.1}
+```
+
+Edit the build script to add an `exit` just before the “build project” step, and run it in the container.
+
+```bash
+time sudo systemd-nspawn -M Debian-Jessie-ceylondeps-1.3.1 < build
+```
+
+That image took quite some time to create, so let’s make sure we don’t accidentally taint it.
+
+```bash
+sudo machinectl read-only Debian-Jessie-ceylondeps-1.3.1 true
+```
+
+Clone the container again into a persistent container for the release.
+
+```sh
+sudo machinectl clone Debian-Jessie-{ceylondeps,formatter}-1.3.1
+```
+
+Edit the build script to move the “exit” above the “compare checksums” step, and to add a `version-` qualifier to the `git checkout` line, since the real tag hasn’t been created yet. Run the script in the container.
+
+```sh
+time sudo systemd-nspawn -M Debian-Jessie-formatter-1.3.1 /bin/bash < build
+```
+
+(Currently awaiting `ceylon.file` to be published on Herd. To be continued…)
+
+---
+
+Release process for `ceylon.formatter` 1.3.1:
+
+Choose a timestamp: `date +%s`, round it a bit, check with `date -d @<rounded timestamp>` that it’s still plausible.
+
+Copy the reproducible build script from the `1.3.0` tag. Update version and timestamp.
+
 Have a Debian container ready, for example created with `mkosi`. Clone it into `Debian-Stretch-ceylondeps-1.3.1`. (Note for the future: perhaps try an image with Java 7 next time?)
 
 ```bash
