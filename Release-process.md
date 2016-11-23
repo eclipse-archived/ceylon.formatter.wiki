@@ -135,9 +135,7 @@ sudo debootstrap jessie deb
 git show 1.3.1 | sed -n '/#!/,/exit 0/p' | sudo systemd-nspawn -D deb /bin/bash
 ```
 
-At this point, the catastrophe happens. The “tweet” version produces a different hash.
-
-Lots of investigation later, the current information is that this seems to depend on the process used to build the Debian image. Using `mkosi` results in the hash on Herd, using only `debootstrap` results in the other one. I just documented this in the tag (which I force-pushed over the one already on GitHub).
+**Make sure you use the right Debian version here.** I wasted half a day after getting a different hash because I did that very last build on Stretch instead of Jessie by accident (different Java version).
 
 Go to the GitHub release page and edit the tag to turn the message into proper Markdown (mostly: undo line breaking).
 
