@@ -115,7 +115,7 @@ time sudo systemd-nspawn --ephemeral -M Debian-Jessie-ceylondeps-1.3.1 /bin/bash
 
 Rejoice that the checksums are still identical.
 
-Remove the `version-` qualifier from the `git checkout` line in the build script. Write and create the tag.
+Remove the `version-` qualifier from the `git checkout` line in the build script. Write and create the tag. (Make sure you’re on the right branch for the tag!)
 
 ```sh
 git tag -s -F CHANGES 1.3.1
@@ -154,3 +154,22 @@ find -type f | wc -l
 Add them all to the GitHub release, in groups of about 3 files. (If you upload them all at once, you get an error, and you’ll have to delete them all again one by one. Very annoying.)
 
 Publish the GitHub release. Update the README. Tweet about the release once @ceylonlang has tweeted about the general release.
+
+---
+
+Almost two months later, I noticed that I accidentally tagged `master` instead of `version-1.3.1`… :(
+
+Delete the old tag, and recreate it (the date comes from `git show --pretty=fuller 1.3.1`).
+
+```sh
+git tag -d 1.3.1
+GIT_COMMITTER_DATE="Tue Nov 22 14:09:50 2016 +0100" git tag -s -F CHANGES 1.3.1
+```
+
+Push it.
+
+```sh
+git push -f origin 1.3.1
+```
+
+Publicly fess up and tell everyone to please re-fetch the tag. `git-tag(1)` has some sample text that can be used
