@@ -15,3 +15,6 @@ Changes from the previous version (1.3.1):
     Implicit pipe mode will be removed in the next major release.
   - The CLI attempts to copy ownership information
     when formatting to new files and directories.
+  - The CLI now uses the encoding declared in the Ceylon configuration
+    to read and write files.
+    See #133.
