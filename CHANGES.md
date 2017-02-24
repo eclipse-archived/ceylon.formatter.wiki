@@ -27,6 +27,10 @@ Changes from the previous version (1.3.1):
     specifying namespace, group ID and artifact ID
     is supported.
     See ceylon/ceylon#6872.
+  - Interpolated assertion messages are supported.
+    (This required no changes in the formatter itself,
+    but previous versions of the formatter do not support this
+    since they import an older version of the parser.)
 
 - Other changes:
   - The CLI now warns about implicit pipe mode
