@@ -1,5 +1,59 @@
 Meta release process: put three dashes (`---`) at the very top of this file, then start copying instructions from below as you update and run them. (Try to always update them first in here and then only run code you copy from here in the terminal, not vice versa.) When the release is done, remove the section about the old release.
 
+Release process for `ceylon.formatter` 1.3.2:
+
+We start off on the `version-1.3.2` that @bjansen already created for us (including the version bump). Add the bootstrap script:
+
+```bash
+ceylon bootstrap
+```
+
+Build the formatter, and test that the source code is formatted properly:
+```bash
+ant clean compile
+ceylon run ceylon.formatter/1.3.2 source/
+git status # check that there are no changes
+```
+
+Choose a timestamp: `date +%s`, round it a bit, check with `date -d @<rounded timestamp>` that it’s still plausible.
+
+Copy the reproducible build script from ceylond’s `1.0.0` tag and adapt it.
+The result can be found [here](https://gist.github.com/lucaswerkmeister/ab4b8e35b98d06b7a56b03358101eeaa).
+(I considered going for `mkosi.default` + `mkosi.build`, but until the `ceylon` package is available from the Debian repositories, I’m afraid that’s too much of a hassle.)
+
+Clone a new Debian Jessie container for all Ceylon 1.3.2 releases.
+
+```bash
+sudo machinectl clone Debian-Jessie-{Base,ceylondeps-1.3.2}
+```
+
+Edit the build script to add an `exit` just before the “build project” step, and run it in the container.
+
+```bash
+time sudo systemd-nspawn -M Debian-Jessie-ceylondeps-1.3.2 < build
+```
+
+That image took quite some time to create, so let’s make sure we don’t accidentally taint it.
+
+```bash
+sudo machinectl read-only Debian-Jessie-ceylondeps-1.3.2 true
+```
+
+Clone the container again into a persistent container for the release.
+
+```sh
+sudo machinectl clone Debian-Jessie-{ceylondeps,formatter}-1.3.2
+```
+
+Edit the build script to move the “exit” above the “compare checksums” step, and to add a `version-` qualifier to the `git checkout` line, since the real tag hasn’t been created yet. Run the script in the container.
+
+```sh
+time sudo systemd-nspawn -M Debian-Jessie-formatter-1.3.2 /bin/bash < build
+```
+
+---
+
+Copy the reproducible build script from the `1.3.0` tag. Update version and timestamp.
 Note: the 1.3.1 release was pretty messed up because of several issues: first the reproducible build didn’t work ([commit](https://github.com/lucaswerkmeister/strip-nondeterminism/commit/db22552f6ccbd062fb970a1460ab379f69d03d98)), then it turned out we’d been building Java 8 class files (the SDK as well; [commit](https://github.com/ceylon/ceylon.formatter/commit/d084e556533fb013695aea7dec9404c02b587352)), and then the reproducible build didn’t work *again* (see bottom). Perhaps try to take care of those problems in advance next time.
 
 Release process for `ceylon.formatter` 1.3.1:
