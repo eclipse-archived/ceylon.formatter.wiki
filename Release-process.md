@@ -179,3 +179,7 @@ find -type f | wc -l
 Add them all to the GitHub release, in groups of about 3 files. (If you upload them all at once, you get an error, and you’ll have to delete them all again one by one. Very annoying.)
 
 Publish the GitHub release. Update the README. Tweet about the release once @ceylonlang has tweeted about the general release.
+
+---
+
+Later note for next time: don’t forget to upload the files to Keybase too! See ceylon.ast 1.3.2 release.
