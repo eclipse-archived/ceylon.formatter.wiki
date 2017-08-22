@@ -15,5 +15,5 @@ Changes from the previous version (1.3.2):
     See #137.
   - Version constant interpolation is now supported.
     See #140 and ceylon/ceylon#7157.
-  - Non-disjoint switch cases with `case else` are now supported.
+  - Non-disjoint switch cases with `else case` are now supported.
     See #141 and ceylon/ceylon#6806.
