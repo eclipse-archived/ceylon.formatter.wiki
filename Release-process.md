@@ -86,7 +86,7 @@ export LC_ALL=en_US.UTF-8 # ignore bash’s warning
 
 Re-run `ceylon doc` and re-upload (after wiping the Herd upload):
 
-``bash
+```bash
 ceylon doc --source-code ceylon.formatter/1.3.2
 ceylon copy --out https://modules.ceylon-lang.org/uploads/90786/repo/ --user lucaswerkmeister --pass 'XXX' --all ceylon.formatter/1.3.2
 ```
