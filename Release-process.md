@@ -1,5 +1,57 @@
 Meta release process: put three dashes (`---`) at the very top of this file, then start copying instructions from below as you update and run them. (Try to always update them first in here and then only run code you copy from here in the terminal, not vice versa.) When the release is done, remove the section about the old release.
 
+Release process for `ceylon.formatter` 1.3.3:
+
+We start off on the `version-1.3.3` that @FroMage already created for us (including the version bump) and cherry-pick some commits that happened on master but need to be in 1.3.3 as well (because the branch was created way before the release was ready – I wasn’t aware it was coming up). Add the bootstrap script:
+
+```bash
+ceylon bootstrap
+git add ceylonb ceylonb.bat .ceylon/bootstrap/
+git ci -m 'Add ceylon bootstrap'
+```
+Build the formatter, and test that the source code is formatted properly.
+
+```bash
+ant clean compile
+ceylon run ceylon.formatter/1.3.3 source/
+git status # check that there are no changes
+```
+
+In this case, it wasn’t, so I created a commit to fix the errors, rebased it below the `ceylon bootstrap` commit, and cherry-picked it to `master`.
+
+Choose a timestamp: `date +%s`, round it a bit, check with `date -d @<rounded timestamp>` that it’s still plausible.
+
+Copy the reproducible build script from `ceylon.formatter`’s `1.3.3` tag. Update version and timestamp.
+
+Clone a new Debian Jessie container for all Ceylon 1.3.3 releases.
+
+```bash
+sudo machinectl clone Debian-Jessie-{Base,ceylondeps-1.3.3}
+```
+
+Do an APT update, because that’s not part of the build script and my `Debian-Jessie-Base` image is so old that it still relies on the now [discontinued](https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=817155) `httpredir.debian.org`. (This should also be a part of future releases. Always use up-to-date software.)
+
+```bash
+sudo systemd-nspawn -M Debian-Jessie-ceylondeps-1.3.3 -- apt-get update
+```
+
+Edit the build script to add an `exit` just before the “build project” step, and run it in the container.
+
+```bash
+sed -i '/^# build project$/ i exit' build
+time sudo systemd-nspawn -M Debian-Jessie-ceylondeps-1.3.3 < build
+```
+
+That image took quite some time to create, so let’s make sure we don’t accidentally taint it.
+
+```bash
+sudo machinectl read-only Debian-Jessie-ceylondeps-1.3.3 true
+```
+
+To be continued.
+
+---
+
 Release process for `ceylon.formatter` 1.3.2:
 
 We start off on the `version-1.3.2` that @bjansen already created for us (including the version bump). Add the bootstrap script:
