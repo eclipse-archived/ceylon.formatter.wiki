@@ -93,6 +93,48 @@ time sudo systemd-nspawn --ephemeral -M Debian-Jessie-ceylondeps-1.3.3 /bin/bash
 
 Rejoice that it prints two identical checksums at the end.
 
+Enter the persistent container again.
+
+```bash
+sudo systemd-nspawn -M Debian-Jessie-formatter-1.3.3
+```
+
+Set up the locale.
+
+```bash
+apt install locales
+dpkg-reconfigure locales # enable en_US.UTF-8 (as of this writing: 146 on Jessie, 152 on Stretch)
+export LANG=en_US.UTF-8
+```
+
+Run the tests, using the uploaded module.
+
+```bash
+cd /opt/ceylon.formatter
+rm -rf modules
+ceylon compile --rep https://modules.ceylon-lang.org/uploads/105588/public/repo/ test.ceylon.formatter
+ceylon test --rep https://modules.ceylon-lang.org/uploads/105588/public/repo/ --rep modules test.ceylon.formatter
+ls modules # check that the only folder inside is test, i. e., the ceylon.formatter module really came from the Herd upload
+```
+
+Publish the upload.
+
+Run the tests again, this time from Herd.
+
+```bash
+rm -rf ~/.ceylon/cache
+ceylon test test.ceylon.formatter
+```
+
+Edit the build script to change the repo URL back to Herd. Run it again:
+
+```bash
+sed -i '/^repo=/d; s/^# repo=/repo=/' build
+time sudo systemd-nspawn --ephemeral -M Debian-Jessie-ceylondeps-1.3.3 /bin/bash < build
+```
+
+Rejoice that the checksums are still identical.
+
 ---
 
 Release process for `ceylon.formatter` 1.3.2:
