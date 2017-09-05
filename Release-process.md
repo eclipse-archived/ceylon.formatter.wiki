@@ -48,7 +48,50 @@ That image took quite some time to create, so let’s make sure we don’t accid
 sudo machinectl read-only Debian-Jessie-ceylondeps-1.3.3 true
 ```
 
-To be continued.
+Clone the container again into a persistent container for the release.
+
+```bash
+sudo machinectl clone Debian-Jessie-{ceylondeps,formatter}-1.3.3
+```
+
+Edit the build script to move the “exit” above the “compare checksums” step, and to add a `version-` qualifier to the `git checkout` line, since the real tag hasn’t been created yet. Run the script in the container.
+
+```bash
+sed -i '/git checkout/ s/$projectVersion/version-&/; /^exit$/d; /^# compare checksums$/ i exit' build
+time sudo systemd-nspawn -M Debian-Jessie-formatter-1.3.3 /bin/bash < build
+```
+
+Enter the container.
+
+```bash
+sudo systemd-nspawn -M Debian-Jessie-formatter-1.3.3
+```
+
+Build the formatter documentation and the plugin.
+
+```bash
+cd /opt/ceylon.formatter/
+ceylon doc --source-code ceylon.formatter/1.3.3
+ceylon plugin pack ceylon.formatter
+exit
+```
+
+Create a Herd upload. Upload everything with `ceylon copy`.
+
+```bash
+ceylon copy --out https://modules.ceylon-lang.org/uploads/105588/repo/ --user lucaswerkmeister --pass 'XXX' --all ceylon.formatter/1.3.3
+```
+
+Verify that the upload contains everything and has no warnings. Most importantly: **do not forget the plugin script.** Herd does *not* warn about that if it’s missing. (See [ceylon/ceylon-herd#253](https://github.com/ceylon/ceylon-herd/issues/253).) To check for encoding issues, look at e. g. the `InvariantToken` documentation (expand the initializer parameters and search for “␣”).
+
+Edit the build script to change the repo URL to the upload’s public URL, and remove the exit. Run it in an ephemeral version of the container.
+
+```bash
+sed -i $'/^exit$/d\n /repo=/ {\n s/^/# /\n a repo=https://modules.ceylon-lang.org/uploads/105588/public/repo/ \n }' build
+time sudo systemd-nspawn --ephemeral -M Debian-Jessie-ceylondeps-1.3.3 /bin/bash < build
+```
+
+Rejoice that it prints two identical checksums at the end.
 
 ---
 
