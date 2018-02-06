@@ -1,4 +1,4 @@
-###Git pre-commit hook
+### Git pre-commit hook
 
 This pre-commit hook will convert tabs to 4 spaces before you commit:
 ````
