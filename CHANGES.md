@@ -24,6 +24,12 @@ Changes from the previous version (1.3.3):
   - The new anonymous function syntax
     without parameter lists is now supported.
     See #147.
+  - The new “pipe” syntax for function chaining
+    is now supported.
+    See #151.
+  - The new “fish” syntax for function composition
+    is now supported.
+    See #152.
 
 - Other changes:
   - The Ceylon project, including `ceylon.formatter`,
